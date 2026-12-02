@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Instagram-Abos lokal auswerten und Profile für später vormerken.">
+  <title>FollowAnon</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="scoring.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="./index.html"><span class="brand-mark" aria-hidden="true">F</span>FollowAnon</a>
+      <span class="local-label">Lokal im Browser</span>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="intro" aria-labelledby="page-title">
+      <h1 id="page-title">Instagram-Abos prüfen</h1>
+      <p>Sortiere Konten nach Hinweisen auf Models und Abo-Content. Merke dir die Profile, die du später wiederfinden willst.</p>
+      <div class="intro-actions">
+        <button type="button" class="primary" id="demo">Demo starten</button>
+        <button type="button" id="import">JSON importieren</button>
+        <input id="files" type="file" accept=".json,application/json" multiple hidden aria-label="JSON-Dateien auswählen">
+      </div>
+      <p class="hint">Wähle die Instagram-Following-Datei und optional die Follower-Dateien aus. Bio und Links kannst du in der App ergänzen.</p>
+      <p class="notice" id="notice" role="status" hidden></p>
+    </section>
+    <section class="panel" aria-labelledby="results-title">
+      <div class="panel-heading">
+        <div><h2 id="results-title">Profile</h2><p id="summary" class="hint"></p></div>
+        <button type="button" id="export" disabled>JSON exportieren</button>
+      </div>
+      <div class="toolbar">
+        <div class="filters" role="group" aria-label="Profile filtern">
+          <button type="button" data-filter="all" aria-pressed="true">Alle</button>
+          <button type="button" data-filter="unknown" aria-pressed="false">Ungeprüft</button>
+          <button type="button" data-filter="saved" aria-pressed="false">Merkliste</button>
+        </div>
+        <input id="search" type="search" placeholder="Nutzernamen suchen" aria-label="Nutzernamen suchen">
+      </div>
+      <p class="empty" id="empty">Starte die Demo oder importiere eine Liste.</p>
+      <ul class="profile-list" id="profiles" aria-label="Konten nach Prüfscore"></ul>
+      <p class="panel-note hint">Der Prüfscore misst, wie viele gewichtete Hinweise vorliegen. Die Prozentzahl ist keine Wahrscheinlichkeit.</p>
+    </section>
+  </main>
+  <dialog id="profile-dialog" aria-labelledby="edit-title">
+    <form method="dialog" id="edit-form">
+      <h2 id="edit-title">Profildaten ergänzen</h2>
+      <p class="hint" id="edit-account"></p>
+      <label for="display-name">Anzeigename</label>
+      <input id="display-name" name="displayName" autocomplete="off">
+      <label for="bio">Bio</label>
+      <textarea id="bio" name="bio" rows="3"></textarea>
+      <label for="links">Profil-Links <span class="hint">(einer pro Zeile)</span></label>
+      <textarea id="links" name="links" rows="3" spellcheck="false"></textarea>
+      <div class="dialog-actions">
+        <button type="submit" value="cancel" formnovalidate>Abbrechen</button>
+        <button type="submit" value="save" class="primary">Auswerten</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
