@@ -66,6 +66,9 @@
     }
     if (typeof row.followsBack === "boolean") profile.followsBack = row.followsBack;
     if (typeof row.saved === "boolean") profile.saved = row.saved;
+    if (["kept", "later", "saved"].includes(row.status)) profile.status = row.status;
+    if (typeof row.inLatestExport === "boolean") profile.inLatestExport = row.inLatestExport;
+    if (typeof row.isNew === "boolean") profile.isNew = row.isNew;
 
     return profile;
   }

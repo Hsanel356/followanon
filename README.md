@@ -1,43 +1,28 @@
 # FollowAnon
 
-FollowAnon sortiert die Instagram-Konten, denen du folgst, nach Hinweisen auf Models und Abo-Content. Die Auswertung läuft lokal im Browser. Die Demo verwendet fiktive Profile.
+FollowAnon hilft dir, Instagram-Abos gezielt zu prüfen. Die App liest die Instagram-ZIP direkt im Browser ein. Für einen ersten Eindruck findest du in der App eine Demo mit fiktiven Profilen.
 
 ## Starten
 
-Öffne `index.html` in einem aktuellen Browser und klicke auf **Demo starten**. Die App braucht keine Installation und keinen Server.
+Öffne `index.html` in einem aktuellen Browser. FollowAnon benötigt keine Installation, keinen Server und kein Instagram-Passwort.
 
-## Instagram-Follower exportieren und importieren
+## Instagram-Export importieren
 
 1. Öffne in Instagram **Profil → ☰ → Kontenübersicht → Deine Informationen und Berechtigungen → Deine Informationen exportieren**. Am Computer kannst du direkt die [Meta-Kontenübersicht](https://accountscenter.instagram.com/info_and_permissions/) öffnen.
 2. Wähle **Export erstellen**, dein Instagram-Profil und **Auf Gerät exportieren**.
-3. Wähle unter den zu exportierenden Informationen **Follower und Gefolgte**. Stelle den Zeitraum auf **Gesamte Zeit** und das Format auf **JSON**. Starte dann den Export.
-4. Lade die ZIP-Datei in der Kontenübersicht herunter, sobald sie bereitsteht, und entpacke sie.
-5. Klicke in FollowAnon auf **JSON importieren** und wähle `following.json` und alle `followers_*.json` aus demselben Export gemeinsam aus. `following.json` enthält die Konten, denen du folgst. Die optionalen Follower-Dateien ermöglichen den Rückfollow-Abgleich.
+3. Wähle **Follower und Gefolgte** und als Zeitraum **Gesamte Zeit**. Die App unterstützt JSON- und HTML-Exporte.
+4. Lade die fertige ZIP-Datei in der Kontenübersicht herunter und ziehe das Archiv in FollowAnon oder wähle es über **ZIP importieren** aus.
 
-Der Import läuft lokal im Browser. Die aktuelle Version liest die entpackten JSON-Dateien ein. Ein direkter ZIP-Import wäre möglich. Den Export beantragst und lädst du weiterhin bei Instagram herunter. Die [offizielle Instagram-API](https://developers.facebook.com/docs/graph-api/reference/shadow-ig-user/) stellt für unterstützte Konten die Anzahl der Follower und Gefolgten bereit. Für die vollständigen Kontolisten gibt es dort keinen Endpunkt.
+FollowAnon liest nur die passenden Verbindungsdateien und führt nummerierte Teile zusammen. Wenn der Export eine Follower-Liste enthält, vergleicht die App sie automatisch mit den Konten, denen du folgst. Gemeinsame Follower lassen sich aus diesen Listen nicht ableiten.
 
-## Profildaten ergänzen
+## Schnell prüfen
 
-Sobald Bio, Anzeigename oder Profil-Links vorliegen, berechnet FollowAnon den Prüfscore und sortiert die Liste. Du kannst diese Angaben über **Daten bearbeiten** eingeben oder ein angereichertes JSON importieren. Ein minimales Beispiel:
+- **Mit Hinweisen** zeigt Konten mit passenden Begriffen im Nutzernamen oder vorhandenen Profildaten. Namenshinweise sind schwach. Ohne Profildaten gibt es keinen Prozentwert.
+- **Ohne Rückfollow** verkleinert die Liste, wenn du Rückfollows bevorzugt behalten möchtest. Über **Rückfollows behalten** kannst du solche Profile gesammelt aus der offenen Liste nehmen und die Aktion rückgängig machen.
+- **Neue Abos** zeigt offene Konten, die seit einem früheren Import für dasselbe Instagram-Profil hinzugekommen sind. Frühere Entscheidungen und die Merkliste werden beim ZIP-Import übernommen.
+- **1** öffnet das Instagram-Profil, **2** markiert **Behalten**, **3** nimmt es in die **Merkliste** auf und **4** stellt die Entscheidung zurück. Nach einer Entscheidung zeigt FollowAnon das nächste Profil.
+- Unter **Merkliste** findest du die gespeicherten Profil-Links wieder. Folgen und Entfolgen bestätigst du in Instagram. Unter **Datensicherung** kannst du deine Liste und Entscheidungen als JSON exportieren oder eine frühere Sicherung laden.
 
-```json
-{
-  "profiles": [
-    {
-      "username": "demo.runway",
-      "displayName": "Demo Runway",
-      "bio": "Fashion model · Editorial bookings",
-      "links": ["https://example.com/portfolio"],
-      "followsBack": false
-    }
-  ]
-}
-```
+## Prüfscore
 
-## Prüfscore und Merkliste
-
-- Ein direkter Link zu einer Abo-Plattform wiegt stärker als eine Erwähnung im Text. Eine Model-Bezeichnung, ein bekanntes Portfolio oder mehrere Begriffe rund um Shootings und Buchungen erhöhen den Score.
-- Ein fehlender Rückfollow ergänzt vorhandene Hinweise. Die Exportdaten geben Auskunft darüber, wer dir zurückfolgt. Gemeinsame Follower lassen sich daraus nicht berechnen.
-- Der Score von 0 bis 100 % misst die Übereinstimmung mit den Regeln. Er ist keine statistische Wahrscheinlichkeit. Konten ohne Profildaten erscheinen als **Ungeprüft**.
-- **Merken** speichert ein Profil im Browser. **JSON exportieren** sichert die Liste samt Entscheidungen und Score. Der Export lässt sich wieder importieren.
-- **Instagram-Profil** öffnet das Konto. Folgen und Entfolgen erfolgen in Instagram. Der Prototyp ruft keine Bios oder Links von Instagram ab und braucht kein Instagram-Passwort.
+Der Score von 0 bis 100 % misst die Übereinstimmung mit Regeln, etwa einem Abo-Link, einer Model-Bezeichnung oder mehreren Hinweisen auf Shootings und Buchungen. Die Instagram-Verbindungslisten liefern für die gelisteten Konten keine Bio oder Profil-Links. Falls du Angaben ergänzen möchtest, berechnet **Profildaten → Auswerten** den Score sofort. Die Vorsortierung nach Nutzernamen und Rückfollow funktioniert bereits mit der ZIP.

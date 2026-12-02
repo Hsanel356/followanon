@@ -3,9 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Instagram-Abos lokal auswerten und Profile für später vormerken.">
+  <meta name="description" content="Instagram-ZIP importieren und Abos gezielt prüfen.">
   <title>FollowAnon</title>
   <link rel="stylesheet" href="styles.css">
+  <script defer src="zip-import.js"></script>
   <script defer src="scoring.js"></script>
   <script defer src="app.js"></script>
 </head>
@@ -13,52 +14,99 @@
   <header class="topbar">
     <div class="shell topbar-inner">
       <a class="brand" href="./index.html"><span class="brand-mark" aria-hidden="true">F</span>FollowAnon</a>
-      <span class="local-label">Lokal im Browser</span>
+      <span class="local-label">Deine Daten bleiben auf diesem Gerät</span>
+      <button id="demo" class="quiet" type="button">Demo ausprobieren</button>
     </div>
   </header>
   <main class="shell">
     <section class="intro" aria-labelledby="page-title">
-      <h1 id="page-title">Instagram-Abos prüfen</h1>
-      <p>Sortiere Konten nach Hinweisen auf Models und Abo-Content. Merke dir die Profile, die du später wiederfinden willst.</p>
-      <div class="intro-actions">
-        <button type="button" class="primary" id="demo">Demo starten</button>
-        <button type="button" id="import">JSON importieren</button>
-        <input id="files" type="file" accept=".json,application/json" multiple hidden aria-label="JSON-Dateien auswählen">
+      <div>
+        <h1 id="page-title">Welche Abos<br>willst du behalten?</h1>
+        <p>Importiere deinen Instagram-Export und prüfe zuerst die Konten, die sich mit den Daten eingrenzen lassen.</p>
       </div>
-      <p class="hint">Wähle die Instagram-Following-Datei und optional die Follower-Dateien aus. Bio und Links kannst du in der App ergänzen.</p>
-      <p class="notice" id="notice" role="status" hidden></p>
-    </section>
-    <section class="panel" aria-labelledby="results-title">
-      <div class="panel-heading">
-        <div><h2 id="results-title">Profile</h2><p id="summary" class="hint"></p></div>
-        <button type="button" id="export" disabled>JSON exportieren</button>
-      </div>
-      <div class="toolbar">
-        <div class="filters" role="group" aria-label="Profile filtern">
-          <button type="button" data-filter="all" aria-pressed="true">Alle</button>
-          <button type="button" data-filter="unknown" aria-pressed="false">Ungeprüft</button>
-          <button type="button" data-filter="saved" aria-pressed="false">Merkliste</button>
+      <div class="import-card" id="drop-zone">
+        <span class="file-mark" aria-hidden="true">ZIP</span>
+        <div>
+          <h2>Instagram-Export</h2>
+          <p>ZIP auswählen oder hier ablegen.</p>
         </div>
-        <input id="search" type="search" placeholder="Nutzernamen suchen" aria-label="Nutzernamen suchen">
+        <button type="button" class="primary" id="import">ZIP importieren</button>
+        <input id="files" type="file" accept=".zip,application/zip,application/x-zip-compressed" hidden aria-label="Instagram-ZIP auswählen">
+        <details class="export-help">
+          <summary>Wo finde ich die ZIP?</summary>
+          <p>Öffne die <a href="https://accountscenter.instagram.com/info_and_permissions/" target="_blank" rel="noopener noreferrer">Meta-Kontenübersicht</a>. Wähle beim Export „Follower und Gefolgte“ für den gesamten Zeitraum.</p>
+        </details>
       </div>
-      <p class="empty" id="empty">Starte die Demo oder importiere eine Liste.</p>
-      <ul class="profile-list" id="profiles" aria-label="Konten nach Prüfscore"></ul>
-      <p class="panel-note hint">Der Prüfscore misst, wie viele gewichtete Hinweise vorliegen. Die Prozentzahl ist keine Wahrscheinlichkeit.</p>
+    </section>
+    <p id="notice" class="notice" role="status" hidden></p>
+
+    <section id="workspace" class="workspace" aria-label="Abos prüfen" hidden>
+      <aside class="sidebar">
+        <h2>Prüflisten</h2>
+        <div class="queues" role="group" aria-label="Prüfliste wählen">
+          <button type="button" data-queue="suggested" aria-pressed="false">Mit Hinweisen <span></span></button>
+          <button type="button" data-queue="recent" aria-pressed="false" hidden>Neue Abos <span></span></button>
+          <button type="button" data-queue="nonmutual" aria-pressed="false">Ohne Rückfollow <span></span></button>
+          <button type="button" data-queue="open" aria-pressed="true">Alle offenen <span></span></button>
+          <button type="button" data-queue="later" aria-pressed="false">Später <span></span></button>
+          <button type="button" data-queue="saved" aria-pressed="false">Merkliste <span></span></button>
+          <button type="button" data-queue="kept" aria-pressed="false">Behalten <span></span></button>
+        </div>
+        <div class="progress-block">
+          <p id="progress-label"></p>
+          <progress id="progress" max="1" value="0" aria-labelledby="progress-label"></progress>
+          <button type="button" id="keep-mutual" class="quiet" hidden></button>
+        </div>
+        <details class="backup">
+          <summary>Datensicherung</summary>
+          <button type="button" id="export" class="quiet">Liste als JSON sichern</button>
+          <button type="button" id="restore" class="quiet">JSON-Sicherung laden</button>
+          <input id="restore-file" type="file" accept=".json,application/json" hidden aria-label="JSON-Sicherung auswählen">
+        </details>
+      </aside>
+
+      <section class="review" aria-labelledby="queue-title">
+        <div class="review-heading">
+          <div>
+            <h2 id="queue-title" tabindex="-1">Alle offenen</h2>
+            <p id="queue-description"></p>
+          </div>
+          <button id="undo" type="button" class="secondary" disabled>Rückgängig</button>
+        </div>
+        <label class="sr-only" for="search">In dieser Prüfliste suchen</label>
+        <input id="search" type="search" placeholder="In dieser Prüfliste suchen">
+        <div id="active-profile" aria-live="polite"></div>
+        <section id="upcoming" class="upcoming" aria-labelledby="upcoming-title" hidden>
+          <h3 id="upcoming-title">Als Nächstes</h3>
+          <ul id="profiles"></ul>
+        </section>
+      </section>
     </section>
   </main>
+
   <dialog id="profile-dialog" aria-labelledby="edit-title">
     <form method="dialog" id="edit-form">
       <h2 id="edit-title">Profildaten ergänzen</h2>
-      <p class="hint" id="edit-account"></p>
+      <p class="muted" id="edit-account"></p>
       <label for="display-name">Anzeigename</label>
       <input id="display-name" name="displayName" autocomplete="off">
       <label for="bio">Bio</label>
       <textarea id="bio" name="bio" rows="3"></textarea>
-      <label for="links">Profil-Links <span class="hint">(einer pro Zeile)</span></label>
+      <label for="links">Profil-Links <span class="muted">(einer pro Zeile)</span></label>
       <textarea id="links" name="links" rows="3" spellcheck="false"></textarea>
       <div class="dialog-actions">
-        <button type="submit" value="cancel" formnovalidate>Abbrechen</button>
+        <button type="submit" class="secondary" value="cancel">Abbrechen</button>
         <button type="submit" value="save" class="primary">Auswerten</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="mutual-dialog" aria-labelledby="mutual-title">
+    <form method="dialog" id="mutual-form">
+      <h2 id="mutual-title">Rückfollows gesammelt behalten?</h2>
+      <p class="muted" id="mutual-message"></p>
+      <div class="dialog-actions">
+        <button type="submit" class="secondary" value="cancel">Abbrechen</button>
+        <button type="submit" class="primary" value="save">Alle behalten</button>
       </div>
     </form>
   </dialog>
