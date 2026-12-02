@@ -6,7 +6,17 @@ FollowAnon sortiert die Instagram-Konten, denen du folgst, nach Hinweisen auf Mo
 
 Öffne `index.html` in einem aktuellen Browser und klicke auf **Demo starten**. Die App braucht keine Installation und keinen Server.
 
-Für deine eigenen Daten exportierst du in Instagram **Follower und Gefolgte** als JSON. Importiere `following.json` zusammen mit den optionalen `followers_*.json` über **JSON importieren**. Wähle alle Follower-Dateien eines Exports gemeinsam aus, damit der Rückfollow-Abgleich vollständig ist.
+## Instagram-Follower exportieren und importieren
+
+1. Öffne in Instagram **Profil → ☰ → Kontenübersicht → Deine Informationen und Berechtigungen → Deine Informationen exportieren**. Am Computer kannst du direkt die [Meta-Kontenübersicht](https://accountscenter.instagram.com/info_and_permissions/) öffnen.
+2. Wähle **Export erstellen**, dein Instagram-Profil und **Auf Gerät exportieren**.
+3. Wähle unter den zu exportierenden Informationen **Follower und Gefolgte**. Stelle den Zeitraum auf **Gesamte Zeit** und das Format auf **JSON**. Starte dann den Export.
+4. Lade die ZIP-Datei in der Kontenübersicht herunter, sobald sie bereitsteht, und entpacke sie.
+5. Klicke in FollowAnon auf **JSON importieren** und wähle `following.json` und alle `followers_*.json` aus demselben Export gemeinsam aus. `following.json` enthält die Konten, denen du folgst. Die optionalen Follower-Dateien ermöglichen den Rückfollow-Abgleich.
+
+Der Import läuft lokal im Browser. Die aktuelle Version liest die entpackten JSON-Dateien ein. Ein direkter ZIP-Import wäre möglich. Den Export beantragst und lädst du weiterhin bei Instagram herunter. Die [offizielle Instagram-API](https://developers.facebook.com/docs/graph-api/reference/shadow-ig-user/) stellt für unterstützte Konten die Anzahl der Follower und Gefolgten bereit. Für die vollständigen Kontolisten gibt es dort keinen Endpunkt.
+
+## Profildaten ergänzen
 
 Sobald Bio, Anzeigename oder Profil-Links vorliegen, berechnet FollowAnon den Prüfscore und sortiert die Liste. Du kannst diese Angaben über **Daten bearbeiten** eingeben oder ein angereichertes JSON importieren. Ein minimales Beispiel:
 
